@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aerithium Class - XII IPA MA Plus Al-Ittihaad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --spidey-red: #e23636;
+      --spidey-dark-red: #9e1b1b;
+      --spidey-blue: #0d1b2a;
+      --spidey-cyan: #00f0ff;
+      --spidey-gold: #ffd166;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #070b14;
+      color: #f8fafc;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(rgba(226, 54, 54, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(0, 240, 255, 0.08) 1px, #070b14 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+
+    .font-comic {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.06em;
+    }
+
+    .font-tech {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    /* Spider-Verse Glitch & Comic Shadow */
+    .comic-shadow {
+      box-shadow: 5px 5px 0px #e23636, -2px -2px 0px #00f0ff;
+    }
+
+    .comic-shadow-sm {
+      box-shadow: 3px 3px 0px #e23636;
+    }
+
+    .glitch-text {
+      text-shadow: 2px 2px 0px #e23636, -2px -2px 0px #00f0ff;
+    }
+
+    /* Floating Spider Animation */
+    @keyframes spiderSwing {
+      0%, 100% { transform: rotate(-6deg) translateY(0px); }
+      50% { transform: rotate(6deg) translateY(8px); }
+    }
+    .spider-swing {
+      transform-origin: top center;
+      animation: spiderSwing 4s ease-in-out infinite;
+    }
+
+    /* Spider Sense Pulse */
+    @keyframes spiderSense {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+    .spider-sense-pulse {
+      animation: spiderSense 2.2s infinite ease-in-out;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070b14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e23636;
+      border-radius: 999px;
+    }
+
+    /* Glass Comic Card */
+    .spidey-card {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .spidey-card:hover {
+      border-color: #e23636;
+      box-shadow: 0 10px 30px -10px rgba(226, 54, 54, 0.5), 0 0 15px rgba(0, 240, 255, 0.2);
+    }
+
+    /* Web Canvas */
+    #webCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Comic Sound Pop */
+    @keyframes popFade {
+      0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+      30% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg) translateY(-28px); opacity: 0; }
+    }
+    .thwip-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-family: 'Bangers', cursive;
+      color: #ffd166;
+      text-shadow: 2px 2px 0 #e23636, -1px -1px 0 #000;
+      font-size: 1.6rem;
+      animation: popFade 0.85s forwards ease-out;
+    }
+  </style>
+</head>
+<body class="relative selection:bg-red-600 selection:text-white">
+
+  <!-- Interactive Spider-Web Background Canvas -->
+  <canvas id="webCanvas"></canvas>
+
+  <!-- Hanging Spider Mascot Top-Left -->
+  <div class="fixed top-0 left-4 md:left-10 z-40 pointer-events-none hidden sm:flex flex-col items-center spider-swing">
+    <div class="w-[2px] h-16 bg-gradient-to-b from-cyan-300/40 to-white"></div>
+    <div class="w-9 h-9 rounded-full bg-red-600 border-2 border-slate-950 flex items-center justify-center shadow-lg shadow-red-600/50">
+      <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2C10.9 2 10 2.9 10 4C10 4.7 10.4 5.4 11 5.7V7.1C9.8 7.4 8.8 8.2 8.3 9.3L5.6 7.7L4.6 9.4L7.6 11.2C7.5 11.5 7.5 11.7 7.5 12C7.5 12.3 7.5 12.5 7.6 12.8L4.6 14.6L5.6 16.3L8.3 14.7C8.8 15.8 9.8 16.6 11 16.9V18.3C10.4 18.6 10 19.3 10 20C10 21.1 10.9 22 12 22C13.1 22 14 21.1 14 20C14 19.3 13.6 18.6 13 18.3V16.9C14.2 16.6 15.2 15.8 15.7 14.7L18.4 16.3L19.4 14.6L16.4 12.8C16.5 12.5 16.5 12.3 16.5 12C16.5 11.7 16.5 11.5 16.4 11.2L19.4 9.4L18.4 7.7L15.7 9.3C15.2 8.2 14.2 7.4 13 7.1V5.7C13.6 5.4 14 4.7 14 4C14 2.9 13.1 2 12 2Z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-red-600/30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center comic-shadow-sm group-hover:scale-105 transition">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.5 7.5L20 6L17.5 11.5L22 14L16.5 16L18 22L12 18.5L6 22L7.5 16L2 14L6.5 11.5L4 6L9.5 7.5L12 2Z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-comic text-2xl tracking-wider text-white block leading-none">AERITHIUM</span>
+          <span class="text-[10px] font-tech uppercase tracking-widest text-red-400">XII IPA • MA Plus Al-Ittihaad</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-5 text-xs font-bold uppercase tracking-wider text-slate-300">
+        <a href="#tentang" class="hover:text-red-400 transition">Tentang</a>
+        <a href="#struktur" class="hover:text-red-400 transition">Struktur</a>
+        <a href="#jadwal" class="hover:text-red-400 transition">Jadwal</a>
+        <a href="#anggota" class="hover:text-red-400 transition">Anggota</a>
+        <a href="#galeri" class="hover:text-red-400 transition">Dokumentasi</a>
+        <a href="#pesan" class="hover:text-red-400 transition">Menfess</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="shootWebManual()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold uppercase tracking-wider transition active:scale-95 cursor-pointer">
+          <span>🕸️ THWIP!</span>
+        </button>
+        <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobileMenu" class="hidden md:hidden bg-slate-950 border-b border-red-600/30 px-4 py-3 space-y-2 text-xs font-bold uppercase tracking-wider">
+      <a href="#tentang" class="block py-1.5 text-slate-300 hover:text-red-400">Tentang Kelas</a>
+      <a href="#struktur" class="block py-1.5 text-slate-300 hover:text-red-400">Struktur Kelas</a>
+      <a href="#jadwal" class="block py-1.5 text-slate-300 hover:text-red-400">Jadwal Pelajaran & Piket</a>
+      <a href="#anggota" class="block py-1.5 text-slate-300 hover:text-red-400">Anggota Kelas</a>
+      <a href="#galeri" class="block py-1.5 text-slate-300 hover:text-red-400">Foto Dokumentasi</a>
+      <a href="#pesan" class="block py-1.5 text-slate-300 hover:text-red-400">Pesan Buat Kelas</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="pt-10 pb-16 md:pt-16 md:pb-24 px-4">
+      <div class="max-w-6xl mx-auto text-center">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-red-600/15 border border-red-500/40 text-red-300 text-xs font-bold uppercase tracking-widest mb-6">
+          <span class="w-2 h-2 rounded-full bg-red-500 spider-sense-pulse"></span>
+          <span>Earth-12IPA • MA Plus Al-Ittihaad</span>
+        </div>
+
+        <h1 class="font-comic text-5xl sm:text-7xl md:text-8xl text-white glitch-text leading-none mb-4">
+          AERITHIUM CLASS
+        </h1>
+
+        <p class="max-w-2xl mx-auto text-slate-300 text-sm sm:text-base md:text-lg leading-relaxed mb-6">
+          "With great formulas comes great responsibility." Markas resmi pejuang <strong class="text-white">XII IPA MA Plus Al-Ittihaad</strong> — solid di laboratorium, kompak di madrasah, siap menaklukkan semesta!
+        </p>
+
+        <!-- Creator Credit Badge -->
+        <div class="mb-8 flex justify-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-400/40 text-xs text-slate-300 shadow-md">
+            <span class="text-cyan-400 font-bold">🕷️ Web-Developer:</span>
+            <span class="font-extrabold text-white tracking-wide">Arsal Dinur Fauzan</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a href="#jadwal" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider comic-shadow transition active:scale-95">
+            ⚡ Cek Jadwal Hari Ini
+          </a>
+          <a href="#anggota" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/50 text-cyan-300 font-extrabold text-xs sm:text-sm uppercase tracking-wider transition">
+            🕷️ Squad XII IPA
+          </a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto mt-12">
+          <div class="spidey-card rounded-2xl p-4 text-center">
+            <div class="font-comic text-3xl text-red-500">32</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Spider-Squad</div>
+          </div>
+          <div class="spidey-card rounded-2xl p-4 text-center">
+            <div class="font-comic text-3xl text-cyan-400">XII IPA</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Divisi Sains</div>
+          </div>
+          <div class="spidey-card rounded-2xl p-4 text-center">
+            <div class="font-comic text-3xl text-amber-400">100%</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Solidaritas</div>
+          </div>
+          <div class="spidey-card rounded-2xl p-4 text-center">
+            <div class="font-comic text-3xl text-emerald-400">2026</div>
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Angkatan Emas</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TENTANG KELAS -->
+    <section id="tentang" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto spidey-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="flex flex-col md:flex-row items-center gap-8">
+          <div class="w-24 h-24 sm:w-32 sm:h-32 shrink-0 rounded-2xl bg-gradient-to-tr from-red-600 via-red-700 to-slate-900 flex items-center justify-center comic-shadow">
+            <span class="font-comic text-5xl sm:text-6xl text-white">AE</span>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Origin Story</span>
+            <h2 class="font-comic text-3xl sm:text-4xl text-white mt-1 mb-3">TENTANG AERITHIUM CLASS</h2>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+              <strong class="text-white">Aerithium</strong> lahir dari gabungan semangat unsur sains dan kekeluargaan siswa-siswi <strong class="text-red-400">XII IPA MA Plus Al-Ittihaad</strong>. Layaknya para pahlawan di Spider-Verse yang punya kekuatan berbeda namun bersatu menjaga semestanya, kami menggabungkan logika eksakta, nilai-nilai keislaman madrasah, dan kreativitas tanpa batas.
+            </p>
+            <div class="flex flex-wrap gap-2 text-xs font-bold">
+              <span class="px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-300">#SainsBerakhlak</span>
+              <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">#MAPlusAlIttihaad</span>
+              <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">#AerithiumVerse</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRUKTUR KELAS -->
+    <section id="struktur" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-red-400">Command Center</span>
+          <h2 class="font-comic text-3xl sm:text-5xl text-white mt-1">STRUKTUR PENGURUS KELAS</h2>
+        </div>
+
+        <!-- Wali Kelas -->
+        <div class="max-w-md mx-auto mb-6">
+          <div class="spidey-card rounded-2xl p-5 text-center border-amber-400/50">
+            <span class="inline-block px-3 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">Mentor & Wali Kelas</span>
+            <h3 class="text-lg font-extrabold text-white">Ust. H. Ahmad Fauzi, S.Pd., M.Si.</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Pembimbing XII IPA • MA Plus Al-Ittihaad</p>
+          </div>
+        </div>
+
+        <!-- Core Officers Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">KM</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-red-400">Ketua Murid</span>
+              <h4 class="font-bold text-white text-sm">M. Rafi Al-Ghifari</h4>
+              <p class="text-xs text-slate-400">"The Leader"</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-cyan-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">WK</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-cyan-400">Wakil Ketua</span>
+              <h4 class="font-bold text-white text-sm">Nadia Azzahra</h4>
+              <p class="text-xs text-slate-400">"The Strategist"</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">SK</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-indigo-400">Sekretaris</span>
+              <h4 class="font-bold text-white text-sm">Salma Khairunnisa</h4>
+              <p class="text-xs text-slate-400">"The Archivist"</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">BD</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-emerald-400">Bendahara</span>
+              <h4 class="font-bold text-white text-sm">Zahra Aulia Putri</h4>
+              <p class="text-xs text-slate-400">"The Vault Keeper"</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">KB</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-amber-400">Seksi Kebersihan</span>
+              <h4 class="font-bold text-white text-sm">Arsal Dinur Fauzan</h4>
+              <p class="text-xs text-slate-400">"The Web-Cleaner"</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl p-4 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-600 flex items-center justify-center font-comic text-2xl text-white shrink-0">KM</div>
+            <div>
+              <span class="text-[11px] font-bold uppercase text-rose-400">Seksi Keamanan</span>
+              <h4 class="font-bold text-white text-sm">Fajar Ramadhan</h4>
+              <p class="text-xs text-slate-400">"Spider-Sense Guard"</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JADWAL PELAJARAN & PIKET (COMPACT SPIDER-TECH HUD) -->
+    <section id="jadwal" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Spider-Tech HUD</span>
+            <h2 class="font-comic text-3xl sm:text-5xl text-white mt-1">JADWAL PELAJARAN & PIKET</h2>
+          </div>
+          <button id="toggleAllDaysBtn" onclick="toggleAllDays()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-cyan-300 transition cursor-pointer">
+            📋 Lihat Semua Hari
+          </button>
+        </div>
+
+        <!-- Compact Day Selector Tabs -->
+        <div id="dayTabs" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+        <!-- Single Day HUD View -->
+        <div id="singleDayView" class="spidey-card rounded-2xl p-4 sm:p-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="hudDayTitle" class="font-comic text-2xl sm:text-3xl text-white tracking-wide">SENIN</span>
+              <span id="todayBadge" class="hidden px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Hari Ini</span>
+            </div>
+            <span class="text-xs text-slate-400 font-tech">07:00 – 14:30 WIB</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- Left: Mata Pelajaran (2 Cols) -->
+            <div class="lg:col-span-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-400 mb-2.5 flex items-center gap-1.5">
+                <span>📚 Mata Pelajaran</span>
+              </h3>
+              <div id="hudMapelList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Right: Tim Piket (1 Col) -->
+            <div class="bg-slate-950/70 rounded-xl p-3.5 border border-cyan-500/20">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 mb-2.5 flex items-center gap-1.5">
+                <span>🧹 Tim Piket Kelas</span>
+              </h3>
+              <ul id="hudPiketList" class="space-y-1.5 text-xs text-slate-200"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact All Days Overview Grid (Hidden by default) -->
+        <div id="allDaysView" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ANGGOTA KELAS -->
+    <section id="anggota" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-red-400">The Roster</span>
+            <h2 class="font-comic text-3xl sm:text-5xl text-white mt-1">ANGGOTA AERITHIUM (32)</h2>
+          </div>
+          <input type="text" id="searchMember" oninput="filterMembers()" placeholder="🔍 Cari nama / julukan..." class="w-full sm:w-64 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-red-500 focus:outline-none text-xs text-white" />
+        </div>
+
+        <div id="membersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- FOTO DOKUMENTASI -->
+    <section id="galeri" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-cyan-400">Daily Bugle Archives</span>
+          <h2 class="font-comic text-3xl sm:text-5xl text-white mt-1">FOTO DOKUMENTASI</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div class="spidey-card rounded-2xl overflow-hidden group">
+            <div class="h-44 bg-gradient-to-br from-red-700 via-slate-900 to-blue-950 flex flex-col items-center justify-center p-4 text-center relative">
+              <span class="text-4xl mb-2 group-hover:scale-110 transition">🧪</span>
+              <span class="font-comic text-xl text-white">PRAKTIKUM KIMIA</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] font-bold uppercase text-red-400">Lab IPA • Semester 1</span>
+              <p class="text-xs text-slate-300 mt-1">Eksperimen titrasi asam-basa bareng tim lab XII IPA.</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl overflow-hidden group">
+            <div class="h-44 bg-gradient-to-br from-cyan-800 via-slate-900 to-red-950 flex flex-col items-center justify-center p-4 text-center relative">
+              <span class="text-4xl mb-2 group-hover:scale-110 transition">🏆</span>
+              <span class="font-comic text-xl text-white">JUARA CLASSMEETING</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] font-bold uppercase text-cyan-400">MA Plus Al-Ittihaad</span>
+              <p class="text-xs text-slate-300 mt-1">Selebrasi kemenangan futsal & cerdas cermat antar kelas.</p>
+            </div>
+          </div>
+
+          <div class="spidey-card rounded-2xl overflow-hidden group">
+            <div class="h-44 bg-gradient-to-br from-amber-700 via-slate-900 to-indigo-950 flex flex-col items-center justify-center p-4 text-center relative">
+              <span class="text-4xl mb-2 group-hover:scale-110 transition">📸</span>
+              <span class="font-comic text-xl text-white">FOTO BUKU TAHUNAN</span>
+            </div>
+            <div class="p-4">
+              <span class="text-[10px] font-bold uppercase text-amber-400">Angkatan 2026</span>
+              <p class="text-xs text-slate-300 mt-1">Momen kompak Aerithium Class sebelum kelulusan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESAN BUAT KELAS (MENFESS WALL) -->
+    <section id="pesan" class="py-12 px-4">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-red-400">Spider-Signal Wall</span>
+          <h2 class="font-comic text-3xl sm:text-5xl text-white mt-1">PESAN BUAT KELAS</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Form -->
+          <form onsubmit="addMessage(event)" class="spidey-card rounded-2xl p-5 space-y-3 h-fit">
+            <h3 class="font-bold text-white text-sm">✍️ Kirim Pesan / Menfess</h3>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Dari (Nama / Samaran)</label>
+              <input type="text" id="msgSender" required placeholder="Contoh: Friendly Neighbor" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-red-500 focus:outline-none text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Pesan untuk Aerithium</label>
+              <textarea id="msgText" rows="3" required placeholder="Tulis harapan atau pesan seru buat XII IPA..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-red-500 focus:outline-none text-xs text-white"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+              🚀 Tempel ke Dinding
+            </button>
+          </form>
+
+          <!-- Wall -->
+          <div id="messagesList" class="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-slate-800 bg-slate-950/95 py-8 px-4 mt-12 text-center">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <div class="font-comic text-2xl text-white tracking-wider">AERITHIUM CLASS • XII IPA</div>
+      <p class="text-xs text-slate-400">MA Plus Al-Ittihaad • Earth-12IPA Universe</p>
+      <p class="text-xs text-cyan-400 font-semibold pt-2">
+        Crafted with 🕸️ by <span class="text-white font-extrabold">Arsal Dinur Fauzan</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // Schedule & Piket Data
+    const scheduleData = {
+      Senin: {
+        mapel: [
+          { jam: '07:00 - 07:45', nama: 'Upacara Bendera' },
+          { jam: '07:45 - 09:15', nama: 'Matematika Peminatan' },
+          { jam: '09:30 - 11:00', nama: 'Fisika' },
+          { jam: '11:00 - 12:00', nama: 'Al-Qur’an Hadits' },
+          { jam: '13:00 - 14:30', nama: 'Bahasa Inggris' }
+        ],
+        piket: ['M. Rafi Al-Ghifari', 'Salma Khairunnisa', 'Dimas Pratama', 'Anisa Rahma', 'Rizky Maulana']
+      },
+      Selasa: {
+        mapel: [
+          { jam: '07:00 - 08:30', nama: 'Kimia' },
+          { jam: '08:30 - 10:00', nama: 'Biologi' },
+          { jam: '10:15 - 11:45', nama: 'Fiqih' },
+          { jam: '12:45 - 14:30', nama: 'Bahasa Indonesia' }
+        ],
+        piket: ['Nadia Azzahra', 'Arsal Dinur Fauzan', 'Siti Nurhaliza', 'Ilham Saputra', 'Putri Maharani']
+      },
+      Rabu: {
+        mapel: [
+          { jam: '07:00 - 08:30', nama: 'Matematika Wajib' },
+          { jam: '08:30 - 10:00', nama: 'Bahasa Arab' },
+          { jam: '10:15 - 11:45', nama: 'Fisika' },
+          { jam: '12:45 - 14:30', nama: 'Sejarah Kebudayaan Islam' }
+        ],
+        piket: ['Zahra Aulia Putri', 'Fajar Ramadhan', 'Nabila Syifa', 'Galih Permana', 'Rani Oktaviani']
+      },
+      Kamis: {
+        mapel: [
+          { jam: '07:00 - 08:30', nama: 'Biologi' },
+          { jam: '08:30 - 10:00', nama: 'Kimia' },
+          { jam: '10:15 - 11:45', nama: 'Akidah Akhlak' },
+          { jam: '12:45 - 14:30', nama: 'PJOK' }
+        ],
+        piket: ['Bagas Adi Nugroho', 'Alya Mukhbita', 'Hendra Wijaya', 'Intan Permatasari', 'Zaki Mubarak']
+      },
+      Jumat: {
+        mapel: [
+          { jam: '07:00 - 07:45', nama: 'Yasinan & Dhuha Bersama' },
+          { jam: '07:45 - 09:15', nama: 'Matematika Peminatan' },
+          { jam: '09:30 - 11:00', nama: 'PKN' }
+        ],
+        piket: ['Farhan Kamil', 'Dina Amelia', 'Yoga Pratama', 'Melati Kusuma', 'Syahrul Gunawan', 'Tiara Andini']
+      },
+      Sabtu: {
+        mapel: [
+          { jam: '07:00 - 08:30', nama: 'Seni Budaya & Prakarya' },
+          { jam: '08:30 - 10:00', nama: 'Informatika / TIK' },
+          { jam: '10:15 - 12:00', nama: 'Ekstrakurikuler & Pramuka' }
+        ],
+        piket: ['Reza Pahlevi', 'Kayla Azzahra', 'Naufal Hakim', 'Vina Panduwinata', 'Alif Hidayat', 'Cinta Laura']
+      }
+    };
+
+    const daysList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const jsDayIndex = new Date().getDay(); // 0=Minggu, 1=Senin...
+    const todayName = (jsDayIndex >= 1 && jsDayIndex <= 6) ? daysList[jsDayIndex - 1] : 'Senin';
+    let selectedDay = todayName;
+    let showingAllDays = false;
+
+    function renderScheduleHUD() {
+      const tabsContainer = document.getElementById('dayTabs');
+      tabsContainer.innerHTML = daysList.map(day => {
+        const active = day === selectedDay;
+        const isToday = day === todayName;
+        return `
+          <button onclick="selectDay('${day}')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold uppercase tracking-wider transition cursor-pointer ${
+            active
+              ? 'bg-red-600 text-white shadow-md shadow-red-600/40'
+              : 'bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800'
+          }">
+            ${day} ${isToday ? '•' : ''}
+          </button>
+        `;
+      }).join('');
+
+      const data = scheduleData[selectedDay];
+      document.getElementById('hudDayTitle').textContent = selectedDay.toUpperCase();
+      const todayBadge = document.getElementById('todayBadge');
+      if (selectedDay === todayName) {
+        todayBadge.classList.remove('hidden');
+      } else {
+        todayBadge.classList.add('hidden');
+      }
+
+      document.getElementById('hudMapelList').innerHTML = data.map(item => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-white">${item.nama}</span>
+          <span class="text-[10px] font-tech text-cyan-400 shrink-0">${item.jam}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('hudPiketList').innerHTML = data.piket.map((nama, idx) => `
+        <li class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+          <span>${nama}</span>
+        </li>
+      `).join('');
+    }
+
+    function selectDay(day) {
+      selectedDay = day;
+      renderScheduleHUD();
+    }
+
+    function toggleAllDays() {
+      showingAllDays = !showingAllDays;
+      const singleView = document.getElementById('singleDayView');
+      const allView = document.getElementById('allDaysView');
+      const dayTabs = document.getElementById('dayTabs');
+      const btn = document.getElementById('toggleAllDaysBtn');
+
+      if (showingAllDays) {
+        singleView.classList.add('hidden');
+        dayTabs.classList.add('hidden');
+        allView.classList.remove('hidden');
+        btn.textContent = '⚡ Kembali ke Mode Fokus';
+        allView.innerHTML = daysList.map(day => {
+          const d = scheduleData[day];
+          return `
+            <div class="spidey-card rounded-2xl p-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+                <span class="font-comic text-xl text-white">${day}</span>
+                <span class="text-[10px] font-bold text-red-400">${d.mapel.length} Mapel</span>
+              </div>
+              <ul class="space-y-1 text-xs text-slate-300 mb-3">
+                ${d.mapel.map(m => `<li class="flex justify-between"><span>• ${m.nama}</span><span class="text-[10px] text-slate-500">${m.jam.split(' - ')[0]}</span></li>`).join('')}
+              </ul>
+              <div class="pt-2 border-t border-slate-800/80">
+                <span class="text-[10px] font-bold uppercase text-cyan-400 block mb-1">Piket:</span>
+                <p class="text-[11px] text-slate-400 leading-snug">${d.piket.join(', ')}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        singleView.classList.remove('hidden');
+        dayTabs.classList.remove('hidden');
+        allView.classList.add('hidden');
+        btn.textContent = '📋 Lihat Semua Hari';
+      }
+    }
+
+    // 32 Members Data
+    const membersData = [
+      { name: 'M. Rafi Al-Ghifari', role: 'Ketua Murid' },
+      { name: 'Nadia Azzahra', role: 'Wakil Ketua' },
+      { name: 'Salma Khairunnisa', role: 'Sekretaris' },
+      { name: 'Zahra Aulia Putri', role: 'Bendahara' },
+      { name: 'Arsal Dinur Fauzan', role: 'Web-Dev & Kebersihan' },
+      { name: 'Fajar Ramadhan', role: 'Keamanan' },
+      { name: 'Dimas Pratama', role: 'Jago Fisika' },
+      { name: 'Anisa Rahma', role: 'Ratu Kimia' },
+      { name: 'Rizky Maulana', role: 'Kapten Futsal' },
+      { name: 'Siti Nurhaliza', role: 'Vokalis Kelas' },
+      { name: 'Ilham Saputra', role: 'Tech Support' },
+      { name: 'Putri Maharani', role: 'Desainer Poster' },
+      { name: 'Nabila Syifa', role: 'Hafidzoh XII IPA' },
+      { name: 'Galih Permana', role: 'Master Kalkulus' },
+      { name: 'Rani Oktaviani', role: 'Fotografer' },
+      { name: 'Bagas Adi Nugroho', role: 'Atlet Lari' },
+      { name: 'Alya Mukhbita', role: 'Editor Video' },
+      { name: 'Hendra Wijaya', role: 'Strategi Catur' },
+      { name: 'Intan Permatasari', role: 'Koor Acara' },
+      { name: 'Zaki Mubarak', role: 'Qori Kelas' },
+      { name: 'Farhan Kamil', role: 'Komika Kelas' },
+      { name: 'Dina Amelia', role: 'Debater Bahasa' },
+      { name: 'Yoga Pratama', role: 'Gamer Pro' },
+      { name: 'Melati Kusuma', role: 'Biologi Expert' },
+      { name: 'Syahrul Gunawan', role: 'Logistik' },
+      { name: 'Tiara Andini', role: 'MC Andalan' },
+      { name: 'Reza Pahlevi', role: 'Pramuka Inti' },
+      { name: 'Kayla Azzahra', role: 'Penulis Cerpen' },
+      { name: 'Naufal Hakim', role: 'Olimpiade Sains' },
+      { name: 'Vina Panduwinata', role: 'Koor Konsumsi' },
+      { name: 'Alif Hidayat', role: 'Kiper Utama' },
+      { name: 'Cinta Laura', role: 'English Club' }
+    ];
+
+    function renderMembers(list) {
+      const grid = document.getElementById('membersGrid');
+      grid.innerHTML = list.map((m, i) => `
+        <div class="spidey-card rounded-xl p-3 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-red-600 to-slate-800 flex items-center justify-center font-comic text-base text-white shrink-0">
+            ${m.name.charAt(0)}
+          </div>
+          <div class="min-w-0">
+            <h4 class="font-bold text-white text-xs truncate">${m.name}</h4>
+            <p class="text-[10px] text-cyan-400 truncate">${m.role}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterMembers() {
+      const q = document.getElementById('searchMember').value.toLowerCase();
+      const filtered = membersData.filter(m =>
+        m.name.toLowerCase().includes(q) || m.role.toLowerCase().includes(q)
+      );
+      renderMembers(filtered);
+    }
+
+    // Menfess / Pesan Buat Kelas
+    const defaultMessages = [
+      { sender: 'Spidey-12', text: 'Semangat pejuang UTBK & Ujian Madrasah! Kita lulus bareng-bareng dengan nilai terbaik!' },
+      { sender: 'Pejuang Kimia', text: 'Makasih buat semua warga Aerithium yang selalu seru setiap hari di kelas.' },
+      { sender: 'Arsal Dinur Fauzan', text: 'Selamat datang di website resmi Aerithium Class! Semoga makin kompak terus!' },
+      { sender: 'Secret Admirer', text: 'Kelas paling solid se-MA Plus Al-Ittihaad pokoknya!' }
+    ];
+
+    let classMessages = JSON.parse(localStorage.getItem('aerithium_messages') || 'null') || defaultMessages;
+
+    function renderMessages() {
+      const list = document.getElementById('messagesList');
+      list.innerHTML = classMessages.map(msg => `
+        <div class="spidey-card rounded-2xl p-4 flex flex-col justify-between">
+          <p class="text-xs text-slate-200 leading-relaxed mb-3">"${msg.text}"</p>
+          <div class="flex items-center justify-between text-[10px] font-bold border-t border-slate-800 pt-2">
+            <span class="text-red-400">🕷️ ${msg.sender}</span>
+            <span class="text-slate-500">Aerithium Wall</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addMessage(e) {
+      e.preventDefault();
+      const senderInput = document.getElementById('msgSender');
+      const textInput = document.getElementById('msgText');
+      if (!senderInput.value.trim() || !textInput.value.trim()) return;
+
+      classMessages.unshift({
+        sender: senderInput.value.trim(),
+        text: textInput.value.trim()
+      });
+      localStorage.setItem('aerithium_messages', JSON.stringify(classMessages));
+      senderInput.value = '';
+      textInput.value = '';
+      renderMessages();
+      spawnThwipPop(window.innerWidth / 2, window.innerHeight / 2, 'POSTED!');
+    }
+
+    // Interactive Web-Shooter Canvas
+    const canvas = document.getElementById('webCanvas');
+    const ctx = canvas.getContext('2d');
+    let webs = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnThwipPop(x, y, label = 'THWIP!') {
+      const el = document.createElement('div');
+      el.className = 'thwip-pop';
+      el.textContent = label;
+      el.style.left = Math.min(Math.max(x - 30, 10), window.innerWidth - 100) + 'px';
+      el.style.top = Math.min(Math.max(y - 20, 10), window.innerHeight - 50) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 850);
+    }
+
+    function shootWeb(targetX, targetY) {
+      const startX = targetX < window.innerWidth / 2 ? 0 : window.innerWidth;
+      const startY = window.innerHeight;
+      webs.push({
+        x1: startX,
+        y1: startY,
+        x2: targetX,
+        y2: targetY,
+        alpha: 1
+      });
+      spawnThwipPop(targetX, targetY);
+    }
+
+    function shootWebManual() {
+      const rx = Math.random() * (window.innerWidth * 0.7) + window.innerWidth * 0.15;
+      const ry = Math.random() * (window.innerHeight * 0.5) + window.innerHeight * 0.15;
+      shootWeb(rx, ry);
+    }
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('a, button, input, textarea')) return;
+      shootWeb(e.clientX, e.clientY);
+    });
+
+    function animateWebs() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = webs.length - 1; i >= 0; i--) {
+        const w = webs[i];
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 255, 255, ${w.alpha * 0.75})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w.x1, w.y1);
+        ctx.lineTo(w.x2, w.y2);
+        ctx.stroke();
+
+        // Small web splash at target
+        ctx.strokeStyle = `rgba(0, 240, 255, ${w.alpha * 0.6})`;
+        ctx.lineWidth = 1.2;
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+          ctx.beginPath();
+          ctx.moveTo(w.x2, w.y2);
+          ctx.lineTo(w.x2 + Math.cos(a) * 18, w.y2 + Math.sin(a) * 18);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        w.alpha -= 0.025;
+        if (w.alpha <= 0) webs.splice(i, 1);
+      }
+      requestAnimationFrame(animateWebs);
+    }
+
+    // Init all sections immediately
+    renderScheduleHUD();
+    renderMembers(membersData);
+    renderMessages();
+    animateWebs();
+  </script>
+</body>
+</html>
